@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>/* apply saved theme before first paint (prevents light-mode flash) */
+try{var d=JSON.parse(localStorage.getItem('shopdesk.v1'));if(d&&d.settings&&d.settings.dark){document.documentElement.classList.add('dark');var s=document.createElement('style');s.textContent='html.dark,html.dark body{background:#050505}html.dark .main,html.dark .main img{filter:invert(1) hue-rotate(180deg)}';document.head.appendChild(s)}}catch(e){}</script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Desk - Settings</title>
+  
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #FAFAFA;
+      color: #121212;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #121212;
+      color: #FAFAFA;
+      padding-top: 40px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      position: relative;
+      bottom: 20px;
+      font-weight: 700;
+      padding: 0 32px 40px 32px;
+      border-bottom: 1px solid #555555;
+    }
+
+    .brand .dot {
+      color: #3D6BFF;
+      left: 18px;
+      position: relative;
+    }
+
+    .nav {
+      margin-top: 24px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      padding: 16px 32px;
+      color: #b5b5b5;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-left: 4px solid #121212;
+    }
+    .deskS{
+      position: relative;
+      left: 18px;
+    }
+
+    .logo {
+      display: inline;
+      position: relative;
+      top: 24px;
+      right: 10px;
+      width: 45px;
+      height: 46px;
+      margin-bottom: 16px;
+      filter: brightness(0) invert(1);
+    }
+    .seps{
+      position: relative;
+      right: 8px;
+      font-size: 36px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      filter: brightness(0) invert(1);
+      opacity: 0.7;
+    }
+
+    .nav a:hover .nav-icon,
+    .nav a.active .nav-icon {
+      opacity: 1;
+    }
+
+    .nav a:hover {
+      color: white;
+      background-color: #2a2a2a;
+      border-left: 4px solid #002FA7;
+    }
+
+    .nav a.active {
+      background-color: #002FA7;
+      color: white;
+      border-left: 4px solid white;
+    }
+
+    .nav a.active:hover {
+      background-color: #0a3fd1;
+    }
+
+    .main {
+      flex: 1;
+      padding: 56px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 30px;
+      border-bottom: 3px solid #121212;
+    }
+
+    .topbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 90px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .topbar p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 16px;
+    }
+
+    .add-btn {
+      background-color: #002FA7;
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background-color: #121212;
+    }
+
+    .add-btn:active {
+      transform: translateY(1px);
+    }
+
+    .stats {
+      display: flex;
+      border-bottom: 1px solid #121212;
+      margin-bottom: 48px;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 36px 32px;
+    }
+
+    .stat:first-child {
+      padding-left: 0;
+    }
+
+    .stat + .stat {
+      border-left: 1px solid #121212;
+    }
+
+    .stat .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 70px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 10px;
+    }
+
+    .stat.low .value,
+    .stat.low .label {
+      color: #002FA7;
+    }
+
+    .filters {
+      display: flex;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+      border-bottom: 1px solid #121212;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .category-box {
+      border-bottom: 1px solid #121212;
+    }
+
+    .category-box select {
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 20px 14px 0;
+      min-width: 260px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .search-box:hover,
+    .category-box:hover,
+    .search-box:focus-within {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 3px solid #121212;
+      border-bottom: 1px solid #121212;
+    }
+
+    th {
+      text-align: left;
+      padding: 18px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #6b6b6b;
+      border-bottom: 1px solid #121212;
+    }
+
+    td {
+      padding: 20px 16px;
+      font-size: 15px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #dddddd;
+    }
+
+    tbody tr:hover {
+      background-color: #eef1fa;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .product img {
+      width: 84px;
+      height: 72px;
+      object-fit: contain;
+      padding: 6px;
+      background-color: white;
+      border: 1px solid #dddddd;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border: 1px solid #121212;
+      cursor: pointer;
+    }
+
+    .badge.in:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    .badge.low {
+      background-color: #002FA7;
+      border: 1px solid #002FA7;
+      color: white;
+    }
+
+    .badge.low:hover {
+      background-color: #121212;
+      border: 1px solid #121212;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 20px 0;
+      }
+
+      .main {
+        padding: 30px 20px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 55px;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+
+      .stat,
+      .stat:first-child {
+        padding: 20px 0;
+      }
+
+      .stat + .stat {
+        border-left: none;
+        border-top: 1px solid #121212;
+      }
+
+      .filters {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    .order-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .items {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .table-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 20px;
+    }
+
+    .badge.done:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    .badge.pending {
+      background-color: #002FA7;
+      border: 1px solid #002FA7;
+      color: white;
+    }
+
+    .badge.pending:hover {
+      background-color: #121212;
+      border: 1px solid #121212;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .range-box {
+      border-bottom: 1px solid #121212;
+    }
+
+    .range-box select {
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 20px 14px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .range-box:hover {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    .panels {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+    }
+
+    .panel {
+      border-top: 3px solid #121212;
+    }
+
+    .panel.chart {
+      flex: 3;
+    }
+
+    .panel.top {
+      flex: 2;
+    }
+
+    .panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      padding: 22px 0 10px 0;
+    }
+
+    .panel .note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #121212;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      height: 280px;
+      padding: 30px 0 0 0;
+      border-bottom: 1px solid #121212;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      background-color: #002FA7;
+    }
+
+    .bar:hover {
+      background-color: #000000;
+    }
+
+    .days {
+      display: flex;
+      gap: 16px;
+      padding-top: 12px;
+    }
+
+    .days span {
+      flex: 1;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6b6b6b;
+    }
+
+    .top-list {
+      list-style: none;
+    }
+
+    .top-list li {
+      display: flex;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    .top-list li:hover {
+      background-color: #eef1fa;
+    }
+
+    .rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #6b6b6b;
+      width: 44px;
+    }
+
+    .top-list .name {
+      flex: 1;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .top-list .sold {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 900px) {
+      .top-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .panels {
+        flex-direction: column;
+        gap: 40px;
+        width: 100%;
+      }
+
+      .panel.chart,
+      .panel.top {
+        width: 100%;
+        flex: none;
+      }
+
+      .bars,
+      .days {
+        gap: 8px;
+      }
+    }
+  
+    .panels + .panels {
+      margin-top: 48px;
+    }
+
+    .panel form,
+    .panel .rows {
+      padding-top: 8px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 32px;
+    }
+
+    .field {
+      flex: 1;
+      margin-top: 28px;
+    }
+
+    .field label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #6b6b6b;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: none;
+      border-bottom: 1px solid #121212;
+      padding: 12px 0;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 17px;
+      color: #121212;
+    }
+
+    .field select {
+      cursor: pointer;
+    }
+
+    .field input:hover,
+    .field select:hover,
+    .field input:focus,
+    .field select:focus {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    .row:hover {
+      background-color: #eef1fa;
+    }
+
+    .row .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .row .desc {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6b6b6b;
+      margin-top: 6px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 26px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: white;
+      border: 1px solid #121212;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background-color: #121212;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: #002FA7;
+      border-color: #002FA7;
+    }
+
+    .switch input:checked + .slider::before {
+      background-color: white;
+      transform: translateX(24px);
+    }
+
+    .switch:hover .slider {
+      border-color: #002FA7;
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid #002FA7;
+      outline-offset: 2px;
+    }
+
+    .ghost-btn {
+      background: none;
+      color: #121212;
+      border: 1px solid #121212;
+      padding: 10px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    @media (max-width: 900px) {
+      .field-row {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .panels + .panels {
+        margin-top: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="sidebar">
+      <div class="brand"><img src="shop-desk.svg" class="logo" alt="Shop Desk logo"><span class="seps">SepStore</span><span class="deskS"> ShopDesk</span><span class="dot">.</span></div>
+      <div class="nav">
+        <a href="dashboard.html"><img src="dashboard.svg" class="nav-icon" alt="">Dashboard</a>
+        <a href="inventory.html"><img src="inventory.svg" class="nav-icon" alt="">Inventory</a>
+        <a href="orders.html"><img src="orders.svg" class="nav-icon" alt="">Orders</a>
+        <a href="reports.html"><img src="reports.svg" class="nav-icon" alt="">Reports</a>
+        <a href="settings.html" class="active"><img src="settings.svg" class="nav-icon" alt="">Settings</a>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="topbar">
+        <div>
+          <h1>Settings</h1>
+          <p>Manage your store details and preferences.</p>
+        </div>
+        <button class="add-btn">Save Changes</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="value">1</div>
+          <div class="label">Store</div>
+        </div>
+        <div class="stat">
+          <div class="value">2</div>
+          <div class="label">Payment Methods On</div>
+        </div>
+        <div class="stat low">
+          <div class="value">05</div>
+          <div class="label">Low Stock Level</div>
+        </div>
+      </div>
+
+      <div class="panels">
+
+        <div class="panel chart">
+          <h2>Store Profile</h2>
+          <p class="note">Shown on receipts and reports</p>
+          <form>
+            <div class="field-row">
+              <div class="field">
+                <label for="store">Store Name</label>
+                <input id="store" type="text" value="SepStore">
+              </div>
+              <div class="field">
+                <label for="phone">Contact Number</label>
+                <input id="phone" type="text" value="0910 015 4609">
+              </div>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="text" value="josephcleofe30@gmail.com">
+            </div>
+            <div class="field">
+              <label for="address">Address</label>
+              <input id="address" type="text" value="Daet Camarines Norte, Philippines">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="currency">Currency</label>
+                <select id="currency">
+                  <option>₱</option>
+                  <option>$</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="level">Low Stock Level</label>
+                <input id="level" type="number" value="5">
+              </div>
+            </div>
+          </form>
+        </div>
+        
+        <div class="panel top">
+          <h2>Account</h2>
+          <p class="note">Security and access</p>
+          <div class="rows">
+            <div class="row">
+              <div>
+                <div class="title">Password</div>
+                <div class="desc">Last changed 30 days ago</div>
+              </div>
+              <button class="ghost-btn">Change</button>
+            </div>
+            <div class="row">
+              <div>
+                <div class="title">Session</div>
+                <div class="desc">Signed in on this device</div>
+              </div>
+              <button class="ghost-btn">Log Out</button>
+            </div>
+            <div class="row">
+              <div>
+                <div class="title">Darkmode</div>
+                <div class="desc">Change Theme</div>
+              </div>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        
+      </div>
+
+      <div class="panels">
+
+        <div class="panel chart">
+          <h2>Payment Methods</h2>
+          <p class="note">Accepted at checkout</p>
+          <div class="rows">
+            <div class="row">
+              <div>
+                <div class="title">Cash</div>
+                <div class="desc">Pay on pickup or delivery</div>
+              </div>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="title">GCash</div>
+                <div class="desc">Mobile wallet</div>
+              </div>
+              <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="title">Maya</div>
+                <div class="desc">Mobile wallet</div>
+              </div>
+              <label class="switch"><input id="dark" type="checkbox"><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

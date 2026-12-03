@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>/* apply saved theme before first paint (prevents light-mode flash) */
+try{var d=JSON.parse(localStorage.getItem('shopdesk.v1'));if(d&&d.settings&&d.settings.dark){document.documentElement.classList.add('dark');var s=document.createElement('style');s.textContent='html.dark,html.dark body{background:#050505}html.dark .main,html.dark .main img{filter:invert(1) hue-rotate(180deg)}';document.head.appendChild(s)}}catch(e){}</script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Desk - Inventory</title>
+ 
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #FAFAFA;
+      color: #121212;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #121212;
+      color: #FAFAFA;
+      padding-top: 40px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      position: relative;
+      bottom: 20px;
+      font-weight: 700;
+      padding: 0 32px 40px 32px;
+      border-bottom: 1px solid #555555;
+    }
+
+    .brand .dot {
+      color: #3D6BFF;
+      left: 18px;
+      position: relative;
+    }
+
+    .nav {
+      margin-top: 24px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      padding: 16px 32px;
+      color: #b5b5b5;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-left: 4px solid #121212;
+    }
+    .deskS{
+      position: relative;
+      left: 18px;
+    }
+
+    .logo {
+      display: inline;
+      position: relative;
+      top: 24px;
+      right: 10px;
+      width: 45px;
+      height: 46px;
+      margin-bottom: 16px;
+      filter: brightness(0) invert(1);
+    }
+    .seps{
+      position: relative;
+      right: 8px;
+      font-size: 36px;
+    }
+    
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      filter: brightness(0) invert(1);
+      opacity: 0.7;
+    }
+
+    .nav a:hover .nav-icon,
+    .nav a.active .nav-icon {
+      opacity: 1;
+    }
+
+    .nav a:hover {
+      color: white;
+      background-color: #2a2a2a;
+      border-left: 4px solid #002FA7;
+    }
+
+    .nav a.active {
+      background-color: #002FA7;
+      color: white;
+      border-left: 4px solid white;
+    }
+
+    .nav a.active:hover {
+      background-color: #0a3fd1;
+    }
+
+    .main {
+      flex: 1;
+      padding: 56px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 30px;
+      border-bottom: 3px solid #121212;
+    }
+
+    .topbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 90px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .topbar p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 16px;
+    }
+
+    .add-btn {
+      background-color: #002FA7;
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background-color: #121212;
+    }
+
+    .add-btn:active {
+      transform: translateY(1px);
+    }
+
+    .stats {
+      display: flex;
+      border-bottom: 1px solid #121212;
+      margin-bottom: 48px;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 36px 32px;
+    }
+
+    .stat:first-child {
+      padding-left: 0;
+    }
+
+    .stat + .stat {
+      border-left: 1px solid #121212;
+    }
+
+    .stat .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 70px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 10px;
+    }
+
+    .stat.low .value,
+    .stat.low .label {
+      color: #002FA7;
+    }
+
+    .filters {
+      display: flex;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+      border-bottom: 1px solid #121212;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .category-box {
+      border-bottom: 1px solid #121212;
+    }
+
+    .category-box select {
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 20px 14px 0;
+      min-width: 260px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .search-box:hover,
+    .category-box:hover,
+    .search-box:focus-within {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 3px solid #121212;
+      border-bottom: 1px solid #121212;
+    }
+
+    th {
+      text-align: left;
+      padding: 18px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #6b6b6b;
+      border-bottom: 1px solid #121212;
+    }
+
+    td {
+      padding: 20px 16px;
+      font-size: 15px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #dddddd;
+    }
+
+    tbody tr:hover {
+      background-color: #eef1fa;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .product img {
+      width: 84px;
+      height: 72px;
+      object-fit: contain;
+      padding: 6px;
+      background-color: white;
+      border: 1px solid #dddddd;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border: 1px solid #121212;
+      cursor: pointer;
+    }
+
+    .badge.in:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    .badge.low {
+      background-color: #002FA7;
+      border: 1px solid #002FA7;
+      color: white;
+    }
+
+    .badge.low:hover {
+      background-color: #121212;
+      border: 1px solid #121212;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 20px 0;
+      }
+
+      .main {
+        padding: 30px 20px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 55px;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+
+      .stat,
+      .stat:first-child {
+        padding: 20px 0;
+      }
+
+      .stat + .stat {
+        border-left: none;
+        border-top: 1px solid #121212;
+      }
+
+      .filters {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="sidebar">
+      <div class="brand"><img src="shop-desk.svg" class="logo" alt="Shop Desk logo"><span class="seps">SepStore</span><span class="deskS"> ShopDesk</span><span class="dot">.</span></div>
+
+      <div class="nav">
+        <a href="dashboard.html"><img src="dashboard.svg" class="nav-icon" alt="">Dashboard</a>
+        <a href="inventory.html" class="active"><img src="inventory.svg" class="nav-icon" alt="">Inventory</a>
+        <a href="orders.html"><img src="orders.svg" class="nav-icon" alt="">Orders</a>
+        <a href="reports.html"><img src="reports.svg" class="nav-icon" alt="">Reports</a>
+        <a href="settings.html"><img src="settings.svg" class="nav-icon" alt="">Settings</a>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="topbar">
+        <div>
+          <h1>Inventory</h1>
+          <p>Manage products and current stock.</p>
+        </div>
+        <button class="add-btn">+ Add Product</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="value">124</div>
+          <div class="label">Total Products</div>
+        </div>
+        <div class="stat low">
+          <div class="value">08</div>
+          <div class="label">Low Stock</div>
+        </div>
+        <div class="stat">
+          <div class="value">₱24,680</div>
+          <div class="label">Stock Value</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="search-box">
+          <input type="text" placeholder="Search products...">
+        </div>
+        <div class="category-box">
+          <select>
+            <option>All Categories</option>
+            <option>Drinks</option>
+            <option>Dairy</option>
+            <option>Bakery</option>
+            <option>Grocery</option>
+            <option>Canned Goods</option>
+          </select>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th class="center">Stock</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="product"><img src="cola-drink.png" alt="Cola Drink"><span>Cola Drink</span></div></td>
+            <td>DR-001</td>
+            <td>Drinks</td>
+            <td>₱25</td>
+            <td class="center">18</td>
+            <td><span class="badge in">In Stock</span></td>
+          </tr>
+          <tr>
+            <td><div class="product"><img src="fresh-milk.png" alt="Fresh Milk"><span>Fresh Milk</span></div></td>
+            <td>DA-014</td>
+            <td>Dairy</td>
+            <td>₱42</td>
+            <td class="center">5</td>
+            <td><span class="badge low">Low Stock</span></td>
+          </tr>
+          <tr>
+            <td><div class="product"><img src="loaf-bread.png" alt="Loaf Bread"><span>Loaf Bread</span></div></td>
+            <td>BK-006</td>
+            <td>Bakery</td>
+            <td>₱55</td>
+            <td class="center">12</td>
+            <td><span class="badge in">In Stock</span></td>
+          </tr>
+          <tr>
+            <td><div class="product"><img src="instant-noodles.png" alt="Instant Noodles"><span>Instant Noodles</span></div></td>
+            <td>GR-022</td>
+            <td>Grocery</td>
+            <td>₱15</td>
+            <td class="center">3</td>
+            <td><span class="badge low">Low Stock</span></td>
+          </tr>
+          <tr>
+            <td><div class="product"><img src="brown-eggs.png" alt="Brown Eggs"><span>Brown Eggs</span></div></td>
+            <td>DA-009</td>
+            <td>Dairy</td>
+            <td>₱95</td>
+            <td class="center">24</td>
+            <td><span class="badge in">In Stock</span></td>
+          </tr>
+          <tr>
+            <td><div class="product"><img src="sardines.png" alt="Sardines"><span>Sardines</span></div></td>
+            <td>CN-018</td>
+            <td>Canned Goods</td>
+            <td>₱28</td>
+            <td class="center">7</td>
+            <td><span class="badge in">In Stock</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

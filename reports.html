@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script>/* apply saved theme before first paint (prevents light-mode flash) */
+try{var d=JSON.parse(localStorage.getItem('shopdesk.v1'));if(d&&d.settings&&d.settings.dark){document.documentElement.classList.add('dark');var s=document.createElement('style');s.textContent='html.dark,html.dark body{background:#050505}html.dark .main,html.dark .main img{filter:invert(1) hue-rotate(180deg)}';document.head.appendChild(s)}}catch(e){}</script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Desk - Reports</title>
+  
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #FAFAFA;
+      color: #121212;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #121212;
+      color: #FAFAFA;
+      padding-top: 40px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      position: relative;
+      bottom: 20px;
+      font-weight: 700;
+      padding: 0 32px 40px 32px;
+      border-bottom: 1px solid #555555;
+    }
+
+    .brand .dot {
+      color: #3D6BFF;
+      left: 0px;
+      position: relative;
+    }
+
+    .nav {
+      margin-top: 24px;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      padding: 16px 32px;
+      color: #b5b5b5;
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-left: 4px solid #121212;
+    }
+    .deskS{
+      position: relative;
+      left: 18px;
+    }
+
+    .logo {
+      display: inline;
+      position: relative;
+      top: 24px;
+      right: 10px;
+      width: 45px;
+      height: 46px;
+      margin-bottom: 16px;
+      filter: brightness(0) invert(1);
+    }
+    .seps{
+      position: relative;
+      right: 8px;
+      font-size: 36px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      filter: brightness(0) invert(1);
+      opacity: 0.7;
+    }
+
+    .nav a:hover .nav-icon,
+    .nav a.active .nav-icon {
+      opacity: 1;
+    }
+
+    .nav a:hover {
+      color: white;
+      background-color: #2a2a2a;
+      border-left: 4px solid #002FA7;
+    }
+
+    .nav a.active {
+      background-color: #002FA7;
+      color: white;
+      border-left: 4px solid white;
+    }
+
+    .nav a.active:hover {
+      background-color: #0a3fd1;
+    }
+
+    .main {
+      flex: 1;
+      padding: 56px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 30px;
+      border-bottom: 3px solid #121212;
+    }
+
+    .topbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 90px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .topbar p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 16px;
+    }
+
+    .add-btn {
+      background-color: #002FA7;
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background-color: #121212;
+    }
+
+    .add-btn:active {
+      transform: translateY(1px);
+    }
+
+    .stats {
+      display: flex;
+      border-bottom: 1px solid #121212;
+      margin-bottom: 48px;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 36px 32px;
+    }
+
+    .stat:first-child {
+      padding-left: 0;
+    }
+
+    .stat + .stat {
+      border-left: 1px solid #121212;
+    }
+
+    .stat .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 70px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 10px;
+    }
+
+    .stat.low .value,
+    .stat.low .label {
+      color: #002FA7;
+    }
+
+    .filters {
+      display: flex;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 520px;
+      border-bottom: 1px solid #121212;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .category-box {
+      border-bottom: 1px solid #121212;
+    }
+
+    .category-box select {
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 20px 14px 0;
+      min-width: 260px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .search-box:hover,
+    .category-box:hover,
+    .search-box:focus-within {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 3px solid #121212;
+      border-bottom: 1px solid #121212;
+    }
+
+    th {
+      text-align: left;
+      padding: 18px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #6b6b6b;
+      border-bottom: 1px solid #121212;
+    }
+
+    td {
+      padding: 20px 16px;
+      font-size: 15px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #dddddd;
+    }
+
+    tbody tr:hover {
+      background-color: #eef1fa;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .product img {
+      width: 84px;
+      height: 72px;
+      object-fit: contain;
+      padding: 6px;
+      background-color: white;
+      border: 1px solid #dddddd;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border: 1px solid #121212;
+      cursor: pointer;
+    }
+
+    .badge.in:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    .badge.low {
+      background-color: #002FA7;
+      border: 1px solid #002FA7;
+      color: white;
+    }
+
+    .badge.low:hover {
+      background-color: #121212;
+      border: 1px solid #121212;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 20px 0;
+      }
+
+      .main {
+        padding: 30px 20px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 55px;
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+
+      .stat,
+      .stat:first-child {
+        padding: 20px 0;
+      }
+
+      .stat + .stat {
+        border-left: none;
+        border-top: 1px solid #121212;
+      }
+
+      .filters {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    .order-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+    }
+
+    .items {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .table-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      margin-top: 20px;
+    }
+
+    .badge.done:hover {
+      background-color: #121212;
+      color: white;
+    }
+
+    .badge.pending {
+      background-color: #002FA7;
+      border: 1px solid #002FA7;
+      color: white;
+    }
+
+    .badge.pending:hover {
+      background-color: #121212;
+      border: 1px solid #121212;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .range-box {
+      border-bottom: 1px solid #121212;
+    }
+
+    .range-box select {
+      border: none;
+      outline: none;
+      background: none;
+      padding: 14px 20px 14px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .range-box:hover {
+      border-bottom: 1px solid #002FA7;
+    }
+
+    .panels {
+      display: flex;
+      gap: 48px;
+      align-items: flex-start;
+    }
+
+    .panel {
+      border-top: 3px solid #121212;
+    }
+
+    .panel.chart {
+      flex: 3;
+    }
+
+    .panel.top {
+      flex: 2;
+    }
+
+    .panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      padding: 22px 0 10px 0;
+    }
+
+    .panel .note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6b6b6b;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #121212;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      height: 280px;
+      padding: 30px 0 0 0;
+      border-bottom: 1px solid #121212;
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      background-color: #002FA7;
+    }
+
+    .bar:hover {
+      background-color: #000000;
+    }
+
+    .days {
+      display: flex;
+      gap: 16px;
+      padding-top: 12px;
+    }
+
+    .days span {
+      flex: 1;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6b6b6b;
+    }
+
+    .top-list {
+      list-style: none;
+    }
+
+    .top-list li {
+      display: flex;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    .top-list li:hover {
+      background-color: #eef1fa;
+    }
+
+    .rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #6b6b6b;
+      width: 44px;
+    }
+
+    .top-list .name {
+      flex: 1;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .top-list .sold {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 900px) {
+      .top-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .panels {
+        flex-direction: column;
+        gap: 40px;
+        width: 100%;
+      }
+
+      .panel.chart,
+      .panel.top {
+        width: 100%;
+        flex: none;
+      }
+
+      .bars,
+      .days {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="sidebar">
+      <div class="brand"><img src="shop-desk.svg" class="logo" alt="Shop Desk logo"><span class="seps">SepStore</span><span class="deskS"> ShopDesk</span><span class="dot">.</span></div>
+      <div class="nav">
+        <a href="dashboard.html"><img src="dashboard.svg" class="nav-icon" alt="">Dashboard</a>
+        <a href="inventory.html"><img src="inventory.svg" class="nav-icon" alt="">Inventory</a>
+        <a href="orders.html"><img src="orders.svg" class="nav-icon" alt="">Orders</a>
+        <a href="reports.html" class="active"><img src="reports.svg" class="nav-icon" alt="">Reports</a>
+        <a href="settings.html"><img src="settings.svg" class="nav-icon" alt="">Settings</a>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="topbar">
+        <div>
+          <h1>Reports</h1>
+          <p>Track sales, orders, and product performance.</p>
+        </div>
+        <div class="top-actions">
+          <div class="range-box">
+            <select>
+              <option>Last 7 Days</option>
+              <option>Last 30 Days</option>
+              <option>This Month</option>
+            </select>
+          </div>
+          <button class="add-btn">Export Report</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="value">₱48,260</div>
+          <div class="label">Total Sales</div>
+        </div>
+        <div class="stat low">
+          <div class="value">326</div>
+          <div class="label">Orders</div>
+        </div>
+        <div class="stat">
+          <div class="value">₱148</div>
+          <div class="label">Average Order</div>
+        </div>
+      </div>
+
+      <div class="panels">
+
+        <div class="panel chart">
+          <h2>Weekly Sales</h2>
+          <p class="note">Sales per day, last 7 days</p>
+          <div class="bars">
+            <div class="bar-col"><div class="bar" style="height: 27%"></div></div>
+            <div class="bar-col"><div class="bar" style="height: 46%"></div></div>
+            <div class="bar-col"><div class="bar" style="height: 39%"></div></div>
+            <div class="bar-col"><div class="bar" style="height: 56%"></div></div>
+            <div class="bar-col"><div class="bar" style="height: 72%"></div></div>
+            <div class="bar-col"><div class="bar best" style="height: 100%"></div></div>
+            <div class="bar-col"><div class="bar" style="height: 82%"></div></div>
+          </div>
+          <div class="days">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+          </div>
+        </div>
+
+        <div class="panel top">
+          <h2>Top Selling Products</h2>
+          <p class="note">Units sold</p>
+          <ul class="top-list">
+            <li><span class="rank">01</span><span class="name">Rice (5 kg)</span><span class="sold">42 sold</span></li>
+            <li><span class="rank">02</span><span class="name">Fresh Milk</span><span class="sold">36 sold</span></li>
+            <li><span class="rank">03</span><span class="name">Loaf Bread</span><span class="sold">29 sold</span></li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
